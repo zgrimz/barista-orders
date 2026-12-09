@@ -5,14 +5,16 @@ Requires PHP: 7.4
 Stable tag: 2.48.0
 License: GPLv2 or later
 
-A café ordering block for customers and a live barista queue, all inside WordPress.
+Run a coffee bar at home: guests order drinks from their phones and you make them from a live queue, all inside WordPress.
 
 == Description ==
 
+For hosting, not for selling: a party, a brunch, friends staying for the weekend. Barista Orders is not a point-of-sale system. It has no prices, payments, receipts, tax or staff accounts, and it isn't built or tested for a real café or any business.
+
 Two blocks:
 
-* **Barista Order Form** (for customers). Build a drink, "Add to order", add more drinks, then pick when they'd like it (ASAP / In 15 / 30 / 45 min / Set a time) and a name once for the whole order. The confirmation shows live status: Received → Preparing → Ready.
-* **Barista Queue** (for staff). A card per drink to make, sorted by pickup time with countdowns, and a pickup shelf that groups each order back together as its drinks are finished; search by name or code, sort by pickup time, order placed or name, and filter by drink. Tap Start → Complete (with Undo), or drag cards between columns (press and hold to drag on touch screens). Chime on new orders, keep-screen-on, and an Open · Break · Closed control for ordering. Works on phones (tabs), small tablets such as iPad mini (two columns plus a completed row) and larger screens (three columns).
+* **Barista Order Form** (for guests). Build a drink, "Add to order", add more drinks, then pick when they'd like it (ASAP / In 15 / 30 / 45 min / Set a time) and a name once for the whole order. The confirmation shows live status: Received → Preparing → Ready.
+* **Barista Queue** (for whoever is making the drinks). A card per drink to make, sorted by pickup time with countdowns, and a pickup shelf that groups each order back together as its drinks are finished; search by name or code, sort by pickup time, order placed or name, and filter by drink. Tap Start → Complete (with Undo), or drag cards between columns (press and hold to drag on touch screens). Chime on new orders, keep-screen-on, and an Open · Break · Closed control for ordering. Works on phones (tabs), small tablets such as iPad mini (two columns plus a completed row) and larger screens (three columns).
 
 Also:
 

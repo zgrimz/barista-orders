@@ -1,11 +1,13 @@
 # Barista Orders
 
-A WordPress plugin for taking café orders. Customers build their drinks on an order form and pick a pickup time. The barista works from a live queue on a phone or tablet. Everything runs inside WordPress, with no outside service or app.
+A WordPress plugin for running a coffee bar at home: a party, a brunch, friends staying for the weekend. Guests order drinks from their phones and pick a pickup time. Whoever is making the drinks works from a live queue on a phone or tablet. Everything runs inside WordPress, with no outside service or app.
+
+> **This isn't a point-of-sale system.** It has no prices, payments, receipts, tax or staff accounts, and it isn't built or tested for a real café or any business. Use it for hosting, not for selling.
 
 It adds two blocks:
 
-- **Barista Order Form**, for customers. Add one or more drinks, choose a pickup time, give a name, and watch the order go from Received to Preparing to Ready.
-- **Barista Queue**, for staff. One card per drink, sorted by pickup time, with a pickup shelf that groups each order back together. It has a new-order chime and an Open · Break · Closed switch for ordering.
+- **Barista Order Form**, for guests. Add one or more drinks, choose a pickup time, give a name, and watch the order go from Received to Preparing to Ready.
+- **Barista Queue**, for whoever is making the drinks. One card per drink, sorted by pickup time, with a pickup shelf that groups each order back together. It has a new-order chime and an Open · Break · Closed switch for ordering.
 
 You manage the menu in WP admin, or import it from a Google Sheet, an Excel workbook or a CSV file. A menu template is in [`templates/`](templates/).
 

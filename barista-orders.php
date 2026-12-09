@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name:       Barista Orders
- * Description:       A café ordering block for customers and a live barista queue, all inside WordPress. Manage the menu in WP admin or import it from a Google Sheet or CSV.
+ * Description:       Run a coffee bar at home: guests order drinks from their phones and you make them from a live queue, all inside WordPress. Manage the menu in WP admin or import it from a Google Sheet or CSV.
  * Version:           2.48.0
  * Requires at least: 6.5
  * Requires PHP:      7.4
