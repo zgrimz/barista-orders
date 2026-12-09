@@ -1,0 +1,54 @@
+// Editor-only: the preview is static, but titles and buttons are editable in place.
+
+.editor-styles-wrapper .barista-order {
+	.barista-order__control:disabled {
+		opacity: 1;
+		cursor: default;
+	}
+
+	// Preview stand-ins for checked radios.
+	.barista-order__option.is-checked .barista-order__radio {
+		background: radial-gradient(circle, var(--barista-on-accent) 0 26%, var(--barista-accent) 30%);
+		border-color: var(--barista-accent);
+	}
+
+	.barista-order__option.is-checked .barista-order__option-text {
+		color: inherit;
+		font-weight: 600;
+	}
+
+	.barista-order__time.is-checked > span,
+	.barista-order__segment.is-checked > span {
+		color: var(--barista-on-accent);
+		background: var(--barista-accent);
+		border-color: var(--barista-accent);
+	}
+
+	.barista-order__radio {
+		display: block;
+	}
+
+	.barista-order__option,
+	.barista-order__time,
+	.barista-order__remove,
+	.barista-order__add-another {
+		cursor: default;
+	}
+
+	// The preview bar sits in the flow, not stuck to the bottom of the canvas.
+	.barista-order__bar--preview {
+		position: static;
+	}
+
+	.barista-order__editor-divider {
+		margin: 1.5rem 0 0.25rem;
+		font-size: 0.8125rem;
+		color: var(--barista-muted);
+		text-align: center;
+	}
+
+	[contenteditable] {
+		min-width: 2ch;
+		cursor: text;
+	}
+}

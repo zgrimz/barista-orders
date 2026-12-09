@@ -1,0 +1,23 @@
+{
+	"name": "barista-orders",
+	"version": "2.48.0",
+	"description": "Caf\u00e9 ordering block and live barista queue for WordPress.",
+	"private": true,
+	"license": "GPL-2.0-or-later",
+	"scripts": {
+		"build": "wp-scripts build --webpack-copy-php",
+		"start": "wp-scripts start --webpack-copy-php",
+		"plugin-zip": "wp-scripts plugin-zip"
+	},
+	"files": [
+		"barista-orders.php",
+		"readme.txt",
+		"includes",
+		"admin",
+		"build",
+		"templates"
+	],
+	"devDependencies": {
+		"@wordpress/scripts": "^30.0.0"
+	}
+}

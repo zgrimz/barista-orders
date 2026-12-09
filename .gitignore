@@ -1,0 +1,16 @@
+# Dependencies
+node_modules/
+
+# Compiled blocks: run `npm run build`
+build/
+
+# Release zips: attach these to GitHub Releases instead
+*.zip
+
+# Local tooling and OS files
+.wp-env.override.json
+.claude/
+.vscode/
+.idea/
+*.log
+.DS_Store

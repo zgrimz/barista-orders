@@ -1,0 +1,389 @@
+.barista-admin__lede {
+	max-width: 52rem;
+	color: #50575e;
+}
+
+.barista-admin__paused {
+	margin-left: 0.5em;
+	color: #b32d2e;
+}
+
+/* Orders */
+.barista-admin__orders td {
+	vertical-align: top;
+}
+
+.barista-admin__drinks {
+	margin: 0;
+}
+
+.barista-admin__drinks li {
+	margin: 0 0 0.25em;
+}
+
+.barista-admin__status {
+	display: inline-block;
+	padding: 0.125em 0.6em;
+	font-size: 12px;
+	font-weight: 600;
+	border-radius: 999px;
+	background: #f0f0f1;
+}
+
+.barista-admin__status--new { background: #fcf0f1; color: #8a2424; }
+.barista-admin__status--in_progress { background: #fcf9e8; color: #6e4f00; }
+.barista-admin__status--complete { background: #edfaef; color: #1d5b2b; }
+.barista-admin__status--cancelled { color: #50575e; text-decoration: line-through; }
+
+/* Clear orders */
+.barista-admin__clear {
+	max-width: 40rem;
+	margin: 16px 0;
+	padding: 4px 20px 12px;
+	background: #fff;
+	border: 1px solid #c3c4c7;
+	border-radius: 4px;
+}
+
+.barista-admin__choice {
+	margin: 0 0 12px;
+}
+
+.barista-admin__choice legend {
+	margin-bottom: 6px;
+	font-weight: 600;
+}
+
+.barista-admin__choice label {
+	display: block;
+	margin: 0 0 8px;
+}
+
+.barista-admin__choice .description {
+	display: block;
+	margin: 2px 0 0 24px;
+}
+
+.barista-admin__row-actions {
+	white-space: nowrap;
+	text-align: right;
+}
+
+.barista-admin__warn {
+	display: block;
+	margin: 2px 0 0 24px;
+	color: #8a2424;
+	font-size: 12px;
+}
+
+.barista-admin__clear-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+
+.button.barista-admin__danger {
+	color: #fff;
+	background: #b32d2e;
+	border-color: #b32d2e;
+}
+
+.button.barista-admin__danger:hover,
+.button.barista-admin__danger:focus {
+	color: #fff;
+	background: #8a2424;
+	border-color: #8a2424;
+}
+
+/* Menu editor */
+.barista-admin__menu {
+	max-width: 80rem;
+}
+
+.barista-admin__menu select {
+	min-width: 11rem;
+}
+
+.barista-admin__menu td,
+.barista-admin__menu th {
+	vertical-align: middle;
+}
+
+/* Leave room for a drink's three option menus on one line. */
+.barista-admin__menu:not(.barista-admin__featured) input.regular-text {
+	width: 100%;
+	min-width: 12rem;
+}
+
+.barista-admin__menu td.barista-admin__options {
+	width: 30rem;
+}
+
+/* A drink's milk / sweetener / temperature, or an extra's drinks. */
+.barista-admin__opts {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+}
+
+.barista-admin__opts[hidden] {
+	display: none;
+}
+
+.barista-admin__menu .barista-admin__opts select {
+	min-width: 0;
+}
+
+.barista-admin__opts input[type="text"] {
+	width: 100%;
+	min-width: 16rem;
+}
+
+/* A sweetener's unit, default and max on one line. */
+.barista-admin__opts[data-opts="syrup"] {
+	align-items: center;
+	gap: 4px 12px;
+}
+
+.barista-admin__opts input.barista-admin__unit {
+	width: 10rem;
+	min-width: 0;
+}
+
+.barista-admin__opts label {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+}
+
+.barista-admin__handle-col {
+	width: 5.5rem;
+	white-space: nowrap;
+}
+
+.barista-admin__handle {
+	color: #8c8f94;
+	cursor: grab;
+	vertical-align: middle;
+}
+
+.barista-admin__handle-col .button-link {
+	color: #50575e;
+	vertical-align: middle;
+}
+
+.barista-admin__row.is-dragging {
+	opacity: 0.5;
+}
+
+.barista-admin__actions {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+}
+
+/* Import */
+.barista-admin__import {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr));
+	gap: 16px;
+	max-width: 64rem;
+}
+
+.barista-admin__card {
+	padding: 4px 20px 16px;
+	background: #fff;
+	border: 1px solid #dcdcde;
+	border-radius: 4px;
+}
+
+.barista-admin__card label {
+	display: block;
+	margin-bottom: 4px;
+	font-weight: 600;
+}
+
+.barista-admin__card .description {
+	display: block;
+	margin-top: 4px;
+}
+
+.barista-admin__check,
+.barista-admin__card .barista-admin__check {
+	display: block;
+	margin-top: 6px;
+	font-weight: 400;
+}
+
+.barista-admin__columns {
+	margin: 0 0 12px;
+}
+
+.barista-admin__columns summary {
+	cursor: pointer;
+	color: #2271b1;
+}
+
+.barista-admin__columns label {
+	font-weight: 400;
+}
+
+.barista-admin__warnings {
+	margin: 0 0 8px 1.25em;
+	list-style: disc;
+	color: #8a2424;
+}
+
+.barista-admin__preview-list {
+	display: grid;
+	grid-template-columns: max-content 1fr;
+	gap: 4px 16px;
+	max-width: 64rem;
+	margin: 0 0 12px;
+}
+
+.barista-admin__preview-list dt {
+	font-weight: 600;
+}
+
+.barista-admin__preview-list dd {
+	margin: 0;
+}
+
+.barista-admin__preview-featured {
+	display: block;
+}
+
+/* Featured drinks editor */
+.barista-admin__scroll {
+	max-width: 80rem;
+	overflow-x: auto;
+}
+
+.barista-admin__featured {
+	min-width: 60rem;
+}
+
+.barista-admin__featured select {
+	width: 100%;
+	min-width: 8rem;
+}
+
+.barista-admin__featured input[type="text"] {
+	width: 100%;
+	min-width: 11rem;
+}
+
+.barista-admin__featured .barista-admin__warn {
+	margin-left: 0;
+	white-space: normal;
+}
+
+/*
+ * The table is wider than most screens, and macOS hides the scrollbar until
+ * you scroll. Show and Remove stay pinned to the right edge so they're always
+ * in reach; the other columns scroll underneath them.
+ */
+.barista-admin__featured tr > :nth-last-child(-n + 2) {
+	position: sticky;
+	z-index: 1;
+	background: #fff;
+}
+
+.barista-admin__featured tr > :last-child {
+	right: 0;
+	width: 5.5rem;
+	min-width: 5.5rem;
+	text-align: right;
+}
+
+.barista-admin__featured tr > :nth-last-child(2) {
+	right: 5.5rem;
+	width: 3.5rem;
+	min-width: 3.5rem;
+	text-align: center;
+	box-shadow: -1px 0 0 #dcdcde, -8px 0 8px -8px rgb(0 0 0 / 0.18);
+}
+
+.barista-admin__stack input[type="text"] + input[type="text"] {
+	margin-top: 4px;
+}
+
+.barista-admin__inline {
+	display: flex;
+	gap: 8px;
+	margin: 0 0 12px;
+}
+
+.barista-admin__last {
+	color: #50575e;
+}
+
+/* Undo after clearing the menu */
+.barista-admin__undo {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px 12px;
+}
+
+.barista-admin__undo form {
+	margin: 0;
+}
+
+/* New order sound */
+.barista-admin__sound-name {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	margin: 0 0 8px;
+}
+
+.barista-admin__sound-name .dashicons {
+	color: #50575e;
+}
+
+.barista-admin__sound-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin: 0 0 8px;
+}
+
+.barista-admin__sound [data-sound-error] {
+	color: #8a2424;
+}
+
+/* Ordering state and its texts */
+.form-table td fieldset.barista-admin__states label {
+	display: inline-block;
+	margin-right: 1.5em !important;
+}
+
+.barista-admin__state-texts fieldset {
+	max-width: 40rem;
+	margin: 0 0 16px;
+	padding: 4px 16px 12px;
+	background: #fff;
+	border: 1px solid #dcdcde;
+	border-radius: 4px;
+}
+
+.barista-admin__state-texts legend {
+	padding: 0 4px;
+	font-weight: 600;
+}
+
+/* Beats WordPress's ".form-table td fieldset label" (inline-block). */
+.form-table td.barista-admin__state-texts fieldset label {
+	display: block;
+	margin: 10px 0 4px !important;
+	font-weight: 500;
+}
+
+.form-table td.barista-admin__state-texts input[type="text"] {
+	width: 100%;
+	max-width: 25rem;
+}

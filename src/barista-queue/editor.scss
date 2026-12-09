@@ -1,0 +1,39 @@
+// Editor-only: a static preview with sample orders.
+
+.editor-styles-wrapper .barista-queue {
+	.barista-queue__notice {
+		margin: 0 0 1rem;
+		padding: 0.75rem 1rem;
+		font-size: 0.875rem;
+		background: color-mix(in srgb, currentColor 5%, transparent);
+		border: 1px dashed color-mix(in srgb, currentColor 30%, transparent);
+		border-radius: 8px;
+	}
+
+	button,
+	.barista-queue__go {
+		cursor: default;
+	}
+
+	[contenteditable] {
+		min-width: 2ch;
+		cursor: text;
+	}
+
+	// Always show the three columns in the editor.
+	.barista-queue__tabs {
+		display: none;
+	}
+
+	.barista-queue__columns {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+
+	.barista-queue__column {
+		display: block !important;
+	}
+
+	.barista-queue__heading {
+		display: flex;
+	}
+}

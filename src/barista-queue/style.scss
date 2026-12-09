@@ -1,0 +1,1524 @@
+// Barista Queue: a working screen for a tablet or phone on the counter.
+// Same theme-derived tokens as the order form (see order-form/style.scss).
+
+.barista-queue {
+	--barista-accent: var(--barista-theme-accent, CanvasText);
+	--barista-on-accent: var(--barista-theme-on-accent, Canvas);
+	--barista-radius: var(--barista-theme-radius, 8px);
+	--barista-button-font: var(--barista-theme-button-font);
+	--barista-button-weight: var(--barista-theme-button-weight, 600);
+	--barista-line: color-mix(in srgb, currentColor 42%, transparent);
+	--barista-line-soft: color-mix(in srgb, currentColor 13%, transparent);
+	--barista-surface: color-mix(in srgb, currentColor 3.5%, transparent);
+	--barista-tint: color-mix(in srgb, currentColor 7%, transparent);
+	// Secondary text. 84% (not lower) keeps it at 4.5:1 or better on the
+	// tinted panels even when the theme's own text is a soft grey.
+	--barista-muted: color-mix(in srgb, currentColor 84%, transparent);
+	--barista-error: color-mix(in srgb, #d42a1e 72%, currentColor);
+	--barista-card-radius: calc(var(--barista-radius) + 6px);
+	--barista-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+	font-size: 1rem;
+
+	*,
+	*::before,
+	*::after {
+		box-sizing: border-box;
+	}
+
+	[hidden] {
+		display: none !important;
+	}
+
+	button {
+		font: inherit;
+		font-family: var(--barista-button-font);
+		-webkit-tap-highlight-color: transparent;
+
+		&:focus-visible {
+			outline: 2px solid var(--barista-accent);
+			outline-offset: 2px;
+		}
+	}
+
+	// ── Top bar ─────────────────────────────────────────────
+
+	&__bar {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
+		margin-bottom: 1rem;
+	}
+
+	// Open · Break · Closed. The selected option is a raised chip; its dot
+	// matches what customers see (green, amber, grey).
+	&__state {
+		--barista-live: color-mix(in srgb, #16a34a 82%, currentColor);
+		--barista-break: color-mix(in srgb, #d97706 85%, currentColor);
+
+		display: inline-flex;
+		gap: 0.25rem;
+		padding: 0.25rem;
+		background: var(--barista-tint);
+		border-radius: 999px;
+
+		> * {
+			display: inline-flex;
+			align-items: center;
+			gap: 0.4375rem;
+			min-height: 2.25rem;
+			margin: 0;
+			padding: 0.25rem 0.875rem;
+			font: inherit;
+			font-size: 0.875rem;
+			font-weight: 600;
+			color: var(--barista-muted);
+			background: transparent;
+			border: 0;
+			border-radius: 999px;
+			cursor: pointer;
+			transition:
+				background-color 0.15s var(--barista-ease),
+				color 0.15s var(--barista-ease);
+
+			&:hover {
+				color: inherit;
+			}
+
+			&:focus-visible {
+				outline: 2px solid var(--barista-accent);
+				outline-offset: 2px;
+			}
+
+			&[aria-pressed="true"] {
+				color: inherit;
+				background: Canvas;
+				box-shadow: 0 1px 3px rgb(0 0 0 / 0.14);
+			}
+		}
+	}
+
+	&__state-dot {
+		width: 0.5rem;
+		height: 0.5rem;
+		background: var(--barista-muted);
+		border-radius: 50%;
+		opacity: 0.45;
+
+		[data-set-state="open"] > & {
+			background: var(--barista-live);
+		}
+
+		[data-set-state="break"] > & {
+			background: var(--barista-break);
+		}
+
+		[aria-pressed="true"] > & {
+			opacity: 1;
+		}
+	}
+
+	// ── Open · Break · Closed, folded (phones and tablets) ──
+	// A glass pill with the current state; tapping it grows a glass capsule
+	// with all three over whatever sits beside it.
+
+	&__state-wrap {
+		position: relative;
+		display: inline-flex;
+		flex-shrink: 0;
+	}
+
+	&__state-chevron {
+		display: none;
+		margin-left: -0.0625rem;
+		opacity: 0.6;
+	}
+
+	&__state-wrap.is-compact &__state {
+		--barista-glass-edge: color-mix(in srgb, Canvas 75%, transparent);
+
+		background:
+			linear-gradient(
+				180deg,
+				color-mix(in srgb, Canvas 78%, transparent),
+				color-mix(in srgb, Canvas 42%, transparent)
+			);
+		border: 1px solid var(--barista-glass-edge);
+		box-shadow:
+			inset 0 1px 0 color-mix(in srgb, Canvas 95%, transparent),
+			inset 0 -1px 1px color-mix(in srgb, CanvasText 5%, transparent),
+			0 1px 2px color-mix(in srgb, CanvasText 8%, transparent),
+			0 10px 28px -12px color-mix(in srgb, CanvasText 35%, transparent);
+		-webkit-backdrop-filter: blur(18px) saturate(1.8);
+		backdrop-filter: blur(18px) saturate(1.8);
+
+		// The chosen option inside the open capsule: a brighter drop of glass.
+		> [aria-pressed="true"] {
+			background: color-mix(in srgb, Canvas 88%, transparent);
+			box-shadow:
+				inset 0 1px 0 Canvas,
+				0 1px 4px color-mix(in srgb, CanvasText 14%, transparent);
+		}
+	}
+
+	&__state-wrap.is-compact:not(.is-open) &__state {
+		> [aria-pressed="false"] {
+			display: none;
+		}
+
+		// Folded: the pill itself is the glass, so its one option is clear.
+		> [aria-pressed="true"] {
+			color: inherit;
+			background: transparent;
+			box-shadow: none;
+		}
+
+		[aria-pressed="true"] .barista-queue__state-chevron {
+			display: inline;
+		}
+	}
+
+	&__state-wrap.is-open &__state {
+		position: absolute;
+		top: 0;
+		left: 0;
+		z-index: 30;
+		animation: barista-queue-state-open 0.32s var(--barista-ease);
+	}
+
+	&__tools {
+		display: flex;
+		gap: 0.5rem;
+	}
+
+	&__tool {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.375rem;
+		min-height: 2.75rem;
+		margin: 0;
+		padding: 0.25rem 0.875rem;
+		font-size: 0.875rem;
+		font-weight: 600;
+		color: var(--barista-muted);
+		background: transparent;
+		border: 1px solid var(--barista-line-soft);
+		border-radius: 999px;
+		cursor: pointer;
+
+		[data-sound-waves] {
+			opacity: 0.35;
+		}
+
+		&[aria-pressed="true"] {
+			color: var(--barista-on-accent);
+			background: var(--barista-accent);
+			border-color: var(--barista-accent);
+
+			[data-sound-waves] {
+				opacity: 1;
+			}
+		}
+
+		// Sound is on, but the browser needs a tap before it may play.
+		// Outlined rather than filled, so it reads as "not quite on yet".
+		&.needs-tap,
+		&.needs-tap[aria-pressed="true"] {
+			color: inherit;
+			background: transparent;
+			border-color: var(--barista-accent);
+			animation: barista-queue-nudge 1.8s ease-in-out infinite;
+
+			[data-sound-waves] {
+				opacity: 1;
+			}
+		}
+	}
+
+	// ── Search, sort, drink chips ───────────────────────────
+
+	&__sr {
+		position: absolute !important;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
+		white-space: nowrap;
+	}
+
+	// One line: search icon (or the open field), drink chips, sort.
+	&__filters {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		margin-bottom: 0.875rem;
+	}
+
+	&__search-toggle {
+		display: inline-grid;
+		flex-shrink: 0;
+		place-items: center;
+		width: 2.75rem;
+		height: 2.75rem;
+		margin: 0;
+		padding: 0;
+		color: var(--barista-muted);
+		background: var(--barista-surface);
+		border: 1px solid var(--barista-line-soft);
+		border-radius: 999px;
+		cursor: pointer;
+
+		&:hover {
+			color: inherit;
+			border-color: var(--barista-line);
+		}
+	}
+
+	&__filters.is-searching &__search-toggle,
+	&__filters:not(.is-searching) &__search {
+		display: none;
+	}
+
+	&__search {
+		position: relative;
+		display: flex;
+		flex: 0 1 15rem;
+		align-items: center;
+		min-width: 0;
+		animation: barista-queue-search-open 0.2s var(--barista-ease);
+
+		svg {
+			position: absolute;
+			left: 0.75rem;
+			color: var(--barista-muted);
+			pointer-events: none;
+		}
+
+		input {
+			width: 100%;
+			min-height: 2.75rem;
+			margin: 0;
+			padding: 0.5rem 0.75rem 0.5rem 2.375rem;
+			font: inherit;
+			font-size: 1rem;
+			color: inherit;
+			background: var(--barista-surface);
+			border: 1px solid var(--barista-line-soft);
+			border-radius: 999px;
+			appearance: none;
+
+			&::placeholder {
+				color: var(--barista-muted);
+			}
+
+			&:focus {
+				outline: none;
+				border-color: var(--barista-accent);
+				box-shadow: 0 0 0 1px var(--barista-accent);
+			}
+		}
+	}
+
+	&__sort {
+		display: flex;
+		flex-shrink: 0;
+		align-items: center;
+		gap: 0.5rem;
+		margin-left: auto; // Stays at the right end even with no chips.
+		font-size: 0.875rem;
+		font-weight: 600;
+		color: var(--barista-muted);
+
+		select {
+			min-height: 2.75rem;
+			margin: 0;
+			padding: 0.5rem 2.25rem 0.5rem 0.875rem;
+			font: inherit;
+			font-size: 0.9375rem;
+			font-weight: 600;
+			color: inherit;
+			background-color: var(--barista-surface);
+			background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none' stroke='%23777' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");
+			background-repeat: no-repeat;
+			background-position: right 0.85rem center;
+			border: 1px solid var(--barista-line-soft);
+			border-radius: 999px;
+			appearance: none;
+			cursor: pointer;
+
+			&:focus-visible {
+				outline: 2px solid var(--barista-accent);
+				outline-offset: 2px;
+			}
+		}
+	}
+
+	// Drink chips fill the middle of the line and scroll sideways when they
+	// don't fit, rather than wrapping. A soft fade at the right end hints there's more.
+	&__chips {
+		display: flex;
+		flex: 1 1 0;
+		gap: 0.375rem;
+		min-width: 0;
+		margin: 0;
+		padding: 0.125rem 0.25rem;
+		overflow-x: auto;
+		scrollbar-width: none;
+		-webkit-overflow-scrolling: touch;
+		mask-image: linear-gradient(to right, #000 calc(100% - 1.25rem), transparent);
+
+		&::-webkit-scrollbar {
+			display: none;
+		}
+	}
+
+	&__chip {
+		display: inline-flex;
+		flex-shrink: 0;
+		align-items: center;
+		gap: 0.375rem;
+		min-height: 2.5rem;
+		margin: 0;
+		padding: 0.25rem 0.375rem 0.25rem 0.875rem;
+		font-size: 0.875rem;
+		font-weight: 600;
+		white-space: nowrap;
+		color: inherit;
+		background: transparent;
+		border: 1px solid var(--barista-line-soft);
+		border-radius: 999px;
+		cursor: pointer;
+
+		&:hover {
+			border-color: var(--barista-line);
+		}
+
+		&[aria-pressed="true"] {
+			color: var(--barista-on-accent);
+			background: var(--barista-accent);
+			border-color: var(--barista-accent);
+		}
+	}
+
+	&__chip-count {
+		display: inline-grid;
+		place-items: center;
+		min-width: 1.625rem;
+		height: 1.625rem;
+		padding: 0 0.375rem;
+		font-size: 0.8125rem;
+		font-variant-numeric: tabular-nums;
+		background: var(--barista-tint);
+		border-radius: 999px;
+	}
+
+	// All made, kept in place until the queue empties.
+	&__chip.is-empty:not([aria-pressed="true"]) {
+		color: var(--barista-muted);
+		border-style: dashed;
+	}
+
+	&__chip[aria-pressed="true"] &__chip-count {
+		background: color-mix(in srgb, var(--barista-on-accent) 22%, transparent);
+	}
+
+	&__filter-status {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.25rem 0.75rem;
+		margin: -0.25rem 0 0.875rem;
+		font-size: 0.875rem;
+		color: var(--barista-muted);
+
+		button {
+			margin: 0;
+			padding: 0.25rem 0;
+			font-weight: 600;
+			color: inherit;
+			text-decoration: underline;
+			text-underline-offset: 0.2em;
+			background: none;
+			border: 0;
+			cursor: pointer;
+		}
+	}
+
+	// "Sound is off until you tap": a full-width strip, hard to miss on a phone.
+	&__soundbar {
+		display: flex;
+		align-items: center;
+		gap: 0.625rem;
+		width: 100%;
+		min-height: 2.75rem;
+		margin: 0 0 1rem;
+		padding: 0.625rem 1rem;
+		font: inherit;
+		font-size: 0.9375rem;
+		font-weight: 600;
+		line-height: 1.3;
+		text-align: left;
+		color: #5c3b00;
+		background: #fdecc8;
+		border: 1px solid #f0c66e;
+		border-radius: var(--barista-radius);
+		cursor: pointer;
+
+		svg {
+			flex-shrink: 0;
+		}
+
+		&[hidden] {
+			display: none;
+		}
+	}
+
+	&__alert {
+		margin: 0 0 1rem;
+		padding: 0.75rem 1rem;
+		font-weight: 600;
+		color: var(--barista-error);
+		background: color-mix(in srgb, var(--barista-error) 10%, transparent);
+		border-radius: var(--barista-radius);
+	}
+
+	// ── Columns (tabs on narrow screens) ────────────────────
+
+	&__tabs {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 0.25rem;
+		margin-bottom: 1rem;
+		padding: 0.25rem;
+		background: var(--barista-tint);
+		border-radius: calc(var(--barista-radius) + 3px);
+	}
+
+	&__tab {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.375rem;
+		min-height: 2.75rem;
+		margin: 0;
+		padding: 0.25rem 0.5rem;
+		font-size: 0.875rem;
+		font-weight: 600;
+		line-height: 1.2;
+		color: var(--barista-muted);
+		background: transparent;
+		border: 0;
+		border-radius: var(--barista-radius);
+		cursor: pointer;
+
+		&[aria-selected="true"] {
+			color: var(--barista-on-accent);
+			background: var(--barista-accent);
+		}
+	}
+
+	&__count {
+		display: inline-grid;
+		place-items: center;
+		min-width: 1.5rem;
+		height: 1.5rem;
+		padding: 0 0.375rem;
+		font-size: 0.8125rem;
+		font-variant-numeric: tabular-nums;
+		background: var(--barista-tint);
+		border-radius: 999px;
+	}
+
+	&__tab[aria-selected="true"] &__count {
+		background: color-mix(in srgb, var(--barista-on-accent) 22%, transparent);
+	}
+
+	&__columns {
+		display: grid;
+		gap: 1.25rem;
+	}
+
+	&__column {
+		min-width: 0;
+	}
+
+	&__heading {
+		display: none;
+		align-items: center;
+		gap: 0.5rem;
+		margin: 0 0 0.75rem;
+		font-family: inherit;
+		font-size: 1rem;
+		font-weight: 700;
+		letter-spacing: normal;
+		text-transform: none;
+	}
+
+	// Phone: one status at a time, picked with the tabs; compact toolbar.
+	// Not started and In progress share the "To make" tab (view.js), so
+	// there are two tabs, each with its count on the same line.
+	@media (max-width: 39.99rem) {
+		&__tabs {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+
+		&__tab {
+			gap: 0.375rem;
+			padding: 0.375rem 0.25rem;
+			font-size: 0.875rem;
+		}
+
+		&__tab[data-tab-button="in_progress"] {
+			display: none;
+		}
+
+		// Pill and icon tools share one line.
+		&__bar {
+			gap: 0.5rem;
+		}
+
+		&__tools {
+			gap: 0.375rem;
+		}
+
+		// The tools get their own row: equal buttons, a short word under
+		// each icon, so a barista can tell them apart at a glance.
+		&__tools {
+			display: grid;
+			grid-auto-columns: minmax(0, 1fr);
+			grid-auto-flow: column;
+			flex-basis: 100%;
+		}
+
+		&__tool {
+			flex-direction: column;
+			justify-content: center;
+			gap: 0.125rem;
+			min-width: 0;
+			min-height: 3rem;
+			padding: 0.3125rem 0.25rem;
+			border-radius: 0.875rem;
+
+			// Up to two lines, so a longer label ("Keep screen on") still reads in full.
+			span {
+				display: -webkit-box;
+				max-width: 100%;
+				overflow: hidden;
+				font-size: 0.6875rem;
+				line-height: 1.15;
+				text-align: center;
+				text-wrap: balance;
+				-webkit-box-orient: vertical;
+				-webkit-line-clamp: 2;
+			}
+		}
+
+		// Phones: search and sort on the first line, chips on their own below.
+		&__filters {
+			flex-wrap: wrap;
+		}
+
+		&__chips {
+			flex-basis: 100%;
+			order: 1;
+		}
+
+		&__search {
+			flex: 1 1 auto;
+		}
+
+		&__sort > span {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip: rect(0 0 0 0);
+			white-space: nowrap;
+		}
+
+		&__sort select {
+			max-width: 9.5rem;
+		}
+
+		&[data-tab="new"] &__column:not([data-column="new"]),
+		&[data-tab="in_progress"] &__column:not([data-column="in_progress"]),
+		&[data-tab="complete"] &__column:not([data-column="complete"]) {
+			display: none;
+		}
+	}
+
+	@media (min-width: 40rem) {
+		&__tabs {
+			display: none;
+		}
+
+		&__heading {
+			display: flex;
+		}
+
+		&__columns {
+			align-items: start;
+		}
+	}
+
+	// Small tablets (iPad mini portrait, 744px): the two working columns side
+	// by side, finished orders in a full-width row underneath.
+	@media (min-width: 40rem) and (max-width: 63.99rem) {
+		// Slightly tighter tools so they share one line with the folded pill.
+		&__tools {
+			gap: 0.375rem;
+		}
+
+		&__tool {
+			gap: 0.3125rem;
+			padding: 0.25rem 0.75rem;
+		}
+
+		&__columns {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+
+		&__column[data-column="complete"] {
+			grid-column: 1 / -1;
+
+			.barista-queue__list {
+				display: grid;
+				grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+				align-items: start; // A folded card stays short beside an open one.
+			}
+		}
+	}
+
+	// iPad mini landscape (1133px), larger tablets and desktop: three columns.
+	@media (min-width: 64rem) {
+		&__columns {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
+	}
+
+	&__list {
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	&__empty {
+		margin: 0;
+		padding: 1.5rem 1rem;
+		text-align: center;
+		color: var(--barista-muted);
+		border: 1px dashed var(--barista-line-soft);
+		border-radius: var(--barista-card-radius);
+	}
+
+	// ── Order card ──────────────────────────────────────────
+
+	&__card {
+		display: flex;
+		flex-direction: column;
+		gap: 0.25rem;
+		margin: 0;
+		padding: 0.875rem 1rem 1rem;
+		background: var(--barista-surface);
+		border: 1px solid var(--barista-line-soft);
+		border-radius: var(--barista-card-radius);
+
+		&.is-entering {
+			animation: barista-queue-in 0.35s var(--barista-ease);
+		}
+
+		&[data-status="in_progress"] {
+			border-color: var(--barista-accent);
+			box-shadow: 0 0 0 1px var(--barista-accent);
+		}
+
+		// Finished orders step back by losing their fill (and folding down),
+		// not by fading, which would drop the text below readable contrast.
+		&[data-status="complete"] {
+			background: transparent;
+		}
+	}
+
+	// ── Drink by drink ──────────────────────────────────────
+	// A dot per drink in the order: hollow = not started, half = in progress,
+	// filled = ready. The drink(s) on this card are ringed.
+
+	&__pips {
+		display: inline-flex;
+		gap: 0.5rem;
+		align-items: center;
+		margin-left: 0.625rem;
+		vertical-align: 0.05em;
+	}
+
+	&__pip {
+		width: 0.5625rem;
+		height: 0.5625rem;
+		border: 1.5px solid var(--barista-line);
+		border-radius: 50%;
+
+		&[data-state="in_progress"] {
+			background: linear-gradient(90deg, var(--barista-accent) 50%, transparent 50%);
+			border-color: var(--barista-accent);
+		}
+
+		&[data-state="complete"] {
+			background: var(--barista-accent);
+			border-color: var(--barista-accent);
+		}
+
+		&.is-mine {
+			box-shadow: 0 0 0 1.5px Canvas, 0 0 0 3px var(--barista-accent);
+		}
+	}
+
+	// Pickup shelf: an order whose drinks aren't all ready yet. Dashed, so it
+	// clearly isn't ready to hand over; the drinks still being made are quiet.
+	&__card.is-partial {
+		background: transparent;
+		border-style: dashed;
+		border-color: var(--barista-line);
+
+		.barista-queue__due {
+			color: inherit;
+			background: color-mix(in srgb, var(--barista-accent) 12%, transparent);
+		}
+	}
+
+	&__drink.is-waiting .barista-queue__drink-name,
+	&__drink.is-waiting .barista-queue__mods {
+		color: var(--barista-muted);
+	}
+
+	&__drink.is-waiting .barista-queue__drink-name {
+		font-weight: 500;
+	}
+
+	&__waiting {
+		padding: 0.0625rem 0.5rem;
+		font-size: 0.75rem;
+		font-weight: 600;
+		color: var(--barista-muted);
+		border: 1px dashed var(--barista-line);
+		border-radius: 999px;
+	}
+
+	// ── Select mode ─────────────────────────────────────────
+	// Cards become tick-boxes: no Start/Complete, no dragging, no folding.
+
+	&.is-selecting &__actions,
+	&.is-selecting &__ack {
+		display: none;
+	}
+
+	&__card.is-selectable {
+		cursor: pointer;
+		user-select: none;
+
+		.barista-queue__who {
+			flex: 1;
+		}
+	}
+
+	// Only the selection gets an outline here, not the usual In progress one.
+	&.is-selecting &__card[data-status="in_progress"]:not(.is-selected) {
+		border-color: var(--barista-line-soft);
+		box-shadow: none;
+	}
+
+	&__card.is-selected {
+		background: color-mix(in srgb, var(--barista-accent) 7%, var(--barista-surface));
+		border-color: var(--barista-accent);
+		box-shadow: 0 0 0 1px var(--barista-accent);
+	}
+
+	&__pick {
+		flex-shrink: 0;
+		width: 1.5rem;
+		height: 1.5rem;
+		margin: 0.0625rem 0 0;
+		background: Canvas;
+		border: 1.5px solid var(--barista-line);
+		border-radius: 0.4375rem;
+		appearance: none;
+		cursor: pointer;
+
+		&:checked {
+			background: var(--barista-accent) no-repeat center / 0.875rem
+				url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+			border-color: var(--barista-accent);
+		}
+
+		&:focus-visible {
+			outline: 2px solid var(--barista-accent);
+			outline-offset: 2px;
+		}
+	}
+
+	// The bar along the bottom while selecting.
+	&__selectbar {
+		position: fixed;
+		bottom: max(1rem, env(safe-area-inset-bottom));
+		left: 50%;
+		z-index: 90;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: center;
+		gap: 0.5rem 0.75rem;
+		width: max-content;
+		max-width: calc(100vw - 2rem);
+		padding: 0.5rem 0.5rem 0.5rem 1.125rem;
+		color: Canvas;
+		background: CanvasText;
+		border-radius: 1.5rem;
+		box-shadow: 0 8px 24px -6px rgb(0 0 0 / 0.4);
+		transform: translateX(-50%);
+		animation: barista-queue-toast 0.25s var(--barista-ease);
+
+		button {
+			min-height: 2.5rem;
+			margin: 0;
+			padding: 0 1rem;
+			font: inherit;
+			font-weight: 700;
+			color: inherit;
+			background: color-mix(in srgb, Canvas 18%, transparent);
+			border: 0;
+			border-radius: 999px;
+			cursor: pointer;
+
+			&:disabled {
+				opacity: 0.4;
+				cursor: default;
+			}
+
+			&:focus-visible {
+				outline: 2px solid Canvas;
+				outline-offset: 2px;
+			}
+		}
+
+		.is-danger:not(:disabled) {
+			background: #c42b1c;
+			color: #fff;
+		}
+
+		.is-quiet {
+			background: transparent;
+		}
+	}
+
+	&__selectbar-count {
+		font-weight: 600;
+		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
+	}
+
+	&__selectbar-link {
+		background: transparent !important;
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
+	}
+
+	&__selectbar-actions {
+		display: flex;
+		gap: 0.375rem;
+	}
+
+	// Keep the last cards clear of the bar.
+	&.is-selecting {
+		padding-bottom: 6rem;
+	}
+
+	// ── Alert mode: new orders nobody has acknowledged yet ──
+	// A clear strip and a breathing outline; tapping the card says "seen it".
+
+	&__card.needs-ack {
+		position: relative;
+		padding-top: 0;
+		overflow: hidden;
+		border-color: var(--barista-accent);
+		box-shadow: 0 0 0 1px var(--barista-accent);
+		cursor: pointer;
+		animation: barista-queue-ack 1.6s ease-in-out infinite;
+	}
+
+	&__ack {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
+		width: calc(100% + 2rem);
+		min-height: 2.75rem;
+		margin: 0 -1rem 0.75rem;
+		padding: 0.5rem 1rem;
+		font: inherit;
+		font-size: 0.875rem;
+		font-weight: 700;
+		color: var(--barista-on-accent);
+		background: var(--barista-accent);
+		border: 0;
+		cursor: pointer;
+
+		&:focus-visible {
+			outline: 2px solid var(--barista-on-accent);
+			outline-offset: -4px;
+		}
+	}
+
+	&__ack-action {
+		padding: 0.1875rem 0.75rem;
+		background: color-mix(in srgb, var(--barista-on-accent) 22%, transparent);
+		border-radius: 999px;
+	}
+
+	// Phones: the Not started tab pulses while something there is unseen.
+	&__tab.needs-ack:not([aria-selected="true"]) {
+		color: var(--barista-accent);
+		animation: barista-queue-ack-tab 1.6s ease-in-out infinite;
+	}
+
+	// Completed orders fold to their header; tapping it opens the drinks and Reopen.
+	&__card-head[data-toggle] {
+		cursor: pointer;
+		border-radius: calc(var(--barista-card-radius) - 0.375rem);
+		-webkit-tap-highlight-color: transparent;
+
+		&:focus-visible {
+			outline: 2px solid var(--barista-accent);
+			outline-offset: 0.375rem;
+		}
+	}
+
+	&__card.is-collapsed &__card-head {
+		padding-bottom: 0;
+		border-bottom: 0;
+	}
+
+	&__chevron {
+		flex-shrink: 0;
+		transition: transform 0.2s var(--barista-ease);
+	}
+
+	&__card:not(.is-collapsed) &__chevron {
+		transform: rotate(180deg);
+	}
+
+	&__card-head {
+		display: flex;
+		align-items: flex-start;
+		justify-content: space-between;
+		gap: 0.75rem;
+		padding-bottom: 0.75rem;
+		border-bottom: 1px solid var(--barista-line-soft);
+	}
+
+	&__who {
+		display: flex;
+		flex-direction: column;
+		gap: 0.1875rem;
+		min-width: 0;
+	}
+
+	// The name is what the barista calls out, so it leads.
+	&__name {
+		font-size: 1.25rem;
+		font-weight: 700;
+		line-height: 1.15;
+		overflow-wrap: anywhere;
+	}
+
+	&__meta {
+		font-size: 0.8125rem;
+		line-height: 1.3;
+		font-variant-numeric: tabular-nums;
+		color: var(--barista-muted);
+	}
+
+	&__time {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-end;
+		gap: 0.1875rem;
+		flex-shrink: 0;
+		text-align: right;
+
+		strong {
+			font-size: 1.25rem;
+			font-weight: 700;
+			line-height: 1.15;
+			font-variant-numeric: tabular-nums;
+			white-space: nowrap;
+		}
+	}
+
+	&__due {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.25rem;
+		padding: 0.0625rem 0.5rem;
+		font-size: 0.8125rem;
+		font-weight: 600;
+		font-variant-numeric: tabular-nums;
+		color: var(--barista-muted);
+		white-space: nowrap;
+		background: var(--barista-tint);
+		border-radius: 999px;
+	}
+
+	&__card.is-late &__due {
+		color: #fff;
+		background: color-mix(in srgb, #c42b1c 88%, currentColor);
+	}
+
+	&__card.is-late &__time strong {
+		color: var(--barista-error);
+	}
+
+	// ── Drinks: the drink is the hero ───────────────────────
+
+	&__drinks {
+		display: flex;
+		flex-direction: column;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	&__drink {
+		display: flex;
+		flex-direction: column;
+		gap: 0.25rem;
+		margin: 0;
+		padding: 0.75rem 0;
+		transition: opacity 0.2s var(--barista-ease);
+
+		& + & {
+			border-top: 1px dashed var(--barista-line-soft);
+		}
+
+		&.is-dimmed {
+			opacity: 0.38;
+		}
+	}
+
+	&__drink-line {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.375rem 0.5rem;
+	}
+
+	&__drink-name {
+		font-size: 1.25rem;
+		font-weight: 600;
+		line-height: 1.2;
+	}
+
+	&__qty {
+		display: inline-grid;
+		place-items: center;
+		min-width: 2rem;
+		height: 1.75rem;
+		padding: 0 0.375rem;
+		font-size: 0.9375rem;
+		font-weight: 700;
+		font-variant-numeric: tabular-nums;
+		color: var(--barista-on-accent);
+		background: var(--barista-accent);
+		border-radius: var(--barista-radius);
+	}
+
+	// Iced / Hot: readable at a glance across the counter.
+	&__temp {
+		--barista-temp: #1d6fd8;
+
+		padding: 0.125rem 0.5rem;
+		font-family: var(--barista-button-font);
+		font-size: 0.6875rem;
+		font-weight: 700;
+		line-height: 1.3;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: color-mix(in srgb, var(--barista-temp) 78%, currentColor);
+		background: color-mix(in srgb, var(--barista-temp) 13%, transparent);
+		border-radius: 999px;
+
+		&--hot {
+			--barista-temp: #d4520b;
+		}
+	}
+
+	&__mods {
+		font-size: 0.9375rem;
+		line-height: 1.35;
+		color: var(--barista-muted);
+	}
+
+	// The base drink under a featured name: same words as its filter chip.
+	&__base {
+		font-weight: 600;
+	}
+
+	// Notes change how a drink is made, so they get their own strip.
+	&__note {
+		align-self: stretch;
+		margin-top: 0.25rem;
+		padding: 0.375rem 0.625rem;
+		font-size: 0.9375rem;
+		font-weight: 600;
+		line-height: 1.35;
+		background: color-mix(in srgb, #e8a400 16%, transparent);
+		border-radius: calc(var(--barista-radius) - 2px);
+		overflow-wrap: anywhere;
+
+		&::before {
+			content: attr(data-label) ": ";
+			font-weight: 400;
+			color: var(--barista-muted);
+		}
+	}
+
+	&__actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.5rem;
+	}
+
+	&__go {
+		display: inline-flex;
+		flex: 1;
+		align-items: center;
+		justify-content: center;
+		min-height: 3rem;
+		margin: 0;
+		padding: 0.5rem 1rem;
+		font-weight: var(--barista-button-weight);
+		color: var(--barista-on-accent);
+		background: var(--barista-accent);
+		border: 1px solid var(--barista-accent);
+		border-radius: var(--barista-radius);
+		cursor: pointer;
+		transition:
+			filter 0.15s var(--barista-ease),
+			transform 0.1s var(--barista-ease);
+
+		&:hover {
+			filter: brightness(1.1);
+		}
+
+		&:active {
+			transform: scale(0.98);
+		}
+
+		&.is-quiet {
+			flex: 0 0 auto;
+			min-height: 2.5rem;
+			color: inherit;
+			background: transparent;
+			border-color: var(--barista-line);
+		}
+	}
+
+	&__cancel {
+		min-height: 2.75rem;
+		margin: 0;
+		padding: 0.25rem 0.5rem;
+		font-size: 0.875rem;
+		font-weight: 600;
+		color: var(--barista-muted);
+		background: transparent;
+		border: 0;
+		border-radius: var(--barista-radius);
+		cursor: pointer;
+
+		&:hover,
+		&[data-armed] {
+			color: var(--barista-error);
+		}
+	}
+
+	// ── Drag and drop ───────────────────────────────────────
+
+	&__card {
+		cursor: grab;
+		// A long press on iPad starts a drag; stop it selecting text or
+		// opening the callout menu instead.
+		-webkit-touch-callout: none;
+		user-select: none;
+	}
+
+	&__card.is-drag-source {
+		opacity: 0.35;
+		border-style: dashed;
+		box-shadow: none;
+	}
+
+	&__ghost {
+		position: fixed;
+		top: 0;
+		left: 0;
+		z-index: 1000;
+		margin: 0;
+		list-style: none;
+		pointer-events: none;
+		cursor: grabbing;
+		transform-origin: 0 0;
+		background: Canvas;
+		box-shadow:
+			0 2px 6px rgb(0 0 0 / 0.12),
+			0 18px 40px -12px rgb(0 0 0 / 0.4);
+		opacity: 0.96;
+		will-change: transform;
+	}
+
+	&.is-dragging {
+		cursor: grabbing;
+		user-select: none;
+	}
+
+	&__column {
+		border-radius: var(--barista-card-radius);
+		transition:
+			background-color 0.15s var(--barista-ease),
+			outline-color 0.15s var(--barista-ease);
+		outline: 2px dashed transparent;
+		outline-offset: 6px;
+	}
+
+	&.is-dragging &__column {
+		outline-color: var(--barista-line-soft);
+	}
+
+	&__column.is-drop-target {
+		background: color-mix(in srgb, var(--barista-accent) 8%, transparent);
+		outline-color: var(--barista-accent) !important;
+	}
+
+	&__tab.is-drop-target {
+		color: var(--barista-on-accent);
+		background: var(--barista-accent);
+		outline: 2px solid var(--barista-accent);
+		outline-offset: 2px;
+	}
+
+	// Columns accept drops anywhere, including below their last card.
+	&.is-dragging &__column {
+		min-height: 8rem;
+	}
+
+	// ── Undo toast ──────────────────────────────────────────
+
+	&__toast {
+		position: fixed;
+		bottom: max(1rem, env(safe-area-inset-bottom));
+		left: 50%;
+		z-index: 100;
+		display: flex;
+		align-items: center;
+		gap: 1rem;
+		max-width: calc(100vw - 2rem);
+		padding: 0.5rem 0.5rem 0.5rem 1rem;
+		color: Canvas;
+		background: CanvasText;
+		border-radius: 999px;
+		box-shadow: 0 8px 24px -6px rgb(0 0 0 / 0.4);
+		transform: translateX(-50%);
+		animation: barista-queue-toast 0.25s var(--barista-ease);
+
+		span {
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+
+		button {
+			flex-shrink: 0;
+			min-height: 2.5rem;
+			margin: 0;
+			padding: 0 1rem;
+			font-weight: 700;
+			color: inherit;
+			background: color-mix(in srgb, Canvas 18%, transparent);
+			border: 0;
+			border-radius: 999px;
+			cursor: pointer;
+		}
+	}
+
+	// ── Full screen ─────────────────────────────────────────
+	// The queue covers the window; only the columns scroll, each on its own.
+
+	&__tool [data-fs-exit],
+	&__tool[aria-pressed="true"] [data-fs-enter] {
+		display: none;
+	}
+
+	&__tool[aria-pressed="true"] [data-fs-exit] {
+		display: inline;
+	}
+
+	&.is-fullscreen {
+		position: fixed;
+		inset: 0;
+		z-index: 100000; // Above the WordPress admin bar.
+		display: flex;
+		flex-direction: column;
+		width: auto;
+		max-width: none !important;
+		height: 100vh;
+		height: 100dvh;
+		margin: 0 !important;
+		padding:
+			max(0.75rem, env(safe-area-inset-top))
+			max(1rem, env(safe-area-inset-right))
+			max(0.75rem, env(safe-area-inset-bottom))
+			max(1rem, env(safe-area-inset-left));
+		overflow: hidden;
+		overscroll-behavior: none;
+		background: var(--barista-page-bg, Canvas);
+
+		> * {
+			flex-shrink: 0;
+		}
+
+		.barista-queue__bar {
+			margin-bottom: 0.75rem;
+		}
+
+		.barista-queue__tabs {
+			margin-bottom: 0.75rem;
+		}
+
+		.barista-queue__columns {
+			flex: 1 1 auto;
+			min-height: 0;
+			grid-template-rows: minmax(0, 1fr);
+			align-items: stretch;
+		}
+
+		// Each column is its own scroll area. A little padding keeps card
+		// outlines from being clipped at its edges.
+		.barista-queue__column {
+			min-height: 0;
+			padding: 0 0.25rem 0.75rem;
+			overflow-x: hidden;
+			overflow-y: auto;
+			overscroll-behavior: contain;
+			-webkit-overflow-scrolling: touch;
+			scrollbar-width: thin;
+			outline-offset: -2px;
+		}
+
+		// The column title stays in view while its cards scroll under it.
+		.barista-queue__heading {
+			position: sticky;
+			top: 0;
+			z-index: 1;
+			margin: 0 -0.25rem 0.5rem;
+			padding: 0.25rem 0.25rem 0.5rem;
+			background: var(--barista-page-bg, Canvas);
+		}
+
+		&.is-dragging .barista-queue__column {
+			min-height: 0;
+		}
+
+		// Keep the last cards clear of the select bar.
+		&.is-selecting {
+			padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+		}
+	}
+
+	// iPad mini portrait: the two working columns get most of the height; the
+	// completed row only takes what it needs, up to about a third.
+	@media (min-width: 40rem) and (max-width: 63.99rem) {
+		&.is-fullscreen &__columns {
+			grid-template-rows: minmax(0, 1fr) fit-content(36%);
+		}
+	}
+
+	// Shown to editors when the page isn't password protected yet.
+	&__setup {
+		padding: 1rem 1.25rem;
+		background: color-mix(in srgb, currentColor 5%, transparent);
+		border: 1px dashed color-mix(in srgb, currentColor 30%, transparent);
+		border-radius: 8px;
+	}
+}
+
+// The page behind a full-screen queue doesn't scroll either way.
+html.barista-queue-fullscreen,
+html.barista-queue-fullscreen body {
+	overflow: hidden !important;
+	overscroll-behavior: none;
+}
+
+@keyframes barista-queue-in {
+	from {
+		opacity: 0;
+		transform: translateY(6px);
+	}
+}
+
+// The capsule grows out of the folded pill.
+@keyframes barista-queue-state-open {
+	from {
+		clip-path: inset(0 calc(100% - var(--barista-folded-w, 100%)) 0 0 round 999px);
+	}
+
+	to {
+		clip-path: inset(0 0 0 0 round 999px);
+	}
+}
+
+@keyframes barista-queue-search-open {
+	from {
+		opacity: 0;
+		transform: scaleX(0.85);
+		transform-origin: left center;
+	}
+}
+
+@keyframes barista-queue-toast {
+	from {
+		opacity: 0;
+		transform: translate(-50%, 8px);
+	}
+}
+
+@keyframes barista-queue-nudge {
+	50% {
+		box-shadow: 0 0 0 4px color-mix(in srgb, var(--barista-accent) 25%, transparent);
+	}
+}
+
+@keyframes barista-queue-ack {
+	50% {
+		box-shadow:
+			0 0 0 1px var(--barista-accent),
+			0 0 0 6px color-mix(in srgb, var(--barista-accent) 22%, transparent);
+	}
+}
+
+@keyframes barista-queue-ack-tab {
+	50% {
+		background: color-mix(in srgb, var(--barista-accent) 16%, transparent);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.barista-queue *,
+	.barista-queue *::before,
+	.barista-queue *::after {
+		animation: none !important;
+		transition: none !important;
+	}
+}
